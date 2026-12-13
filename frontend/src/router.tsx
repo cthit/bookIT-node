@@ -6,10 +6,12 @@ import {
   redirect,
   Link,
   Outlet,
+  useLocation,
 } from "@tanstack/react-router";
 import { CalendarDays, LogOut } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useUser } from "@/lib/user";
 import { useLanguage } from "@/lib/language";
 import { Failure, Loading } from "@/components/feedback";
@@ -17,6 +19,7 @@ import { bookingSearchDate } from "@/lib/dates";
 
 function Layout() {
   const user = useUser();
+  const isCalendar = useLocation({ select: (location) => location.pathname === "/" });
   const { t, language, setLanguage } = useLanguage();
 
   useEffect(() => {
@@ -26,7 +29,7 @@ function Layout() {
   }, [user.data?.locale, setLanguage]);
 
   return (
-    <>
+    <div className={cn(isCalendar && "flex min-h-dvh flex-col min-[601px]:h-dvh")}>
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3"
@@ -34,7 +37,14 @@ function Layout() {
         {t("Skip to content", "Till innehållet")}
       </a>
       <header className="bg-white border-b">
-        <div className="max-w-[1560px] mx-auto px-4 sm:px-12 flex items-center justify-between min-h-20 gap-4">
+        <div
+          className={cn(
+            "mx-auto flex max-w-[1560px] items-center justify-between gap-4 px-4",
+            isCalendar
+              ? "min-h-15 max-[381px]:gap-1 max-[381px]:px-2 md:px-6 xl:px-12 short:min-h-12"
+              : "min-h-20 sm:px-12",
+          )}
+        >
           <div className="flex items-center gap-2 sm:gap-12">
             <Link to="/" aria-label="BookIT home" className="flex items-center gap-2.5">
               <span className="size-9 rounded-lg bg-brand text-primary-foreground grid place-items-center">
@@ -82,7 +92,14 @@ function Layout() {
           </div>
         </div>
       </header>
-      <main id="content" className="app-shell">
+      <main
+        id="content"
+        className={cn(
+          isCalendar
+            ? "mx-auto flex min-h-0 w-full max-w-[1560px] flex-1 flex-col px-4 py-5 md:px-6 xl:px-12 short:py-2"
+            : "app-shell",
+        )}
+      >
         {user.isPending ? (
           <Loading />
         ) : user.error ? (
@@ -91,7 +108,7 @@ function Layout() {
           <Outlet />
         )}
       </main>
-    </>
+    </div>
   );
 }
 

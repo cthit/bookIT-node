@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { EventCalendar } from "@/components/event-calendar";
 import { CalendarBlockLabel } from "@/components/calendar-block-label";
 import svLocale from "@fullcalendar/react/locales/sv";
@@ -19,6 +19,7 @@ import { rooms } from "@/lib/rooms";
 import { bookingRoomClass, bookingRoomStyles } from "@/lib/booking-colors";
 import { calendarBlocks } from "@/lib/calendar-blocks";
 import { parseDate, localInput } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/language";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,17 +43,16 @@ export function CalendarPage() {
   const [pendingMove, setPendingMove] = useState<BookingMove | null>(null);
   const savingMove = useRef(false);
 
-  const [viewport, setViewport] = useState(() => ({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }));
+  const [mobile, setMobile] = useState(() => window.innerWidth <= 600);
 
   useEffect(() => {
-    const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    const query = window.matchMedia("(max-width: 600px)");
+    const resize = () => setMobile(query.matches);
 
-    window.addEventListener("resize", resize);
+    resize();
+    query.addEventListener("change", resize);
 
-    return () => window.removeEventListener("resize", resize);
+    return () => query.removeEventListener("change", resize);
   }, []);
 
   const [range, setRange] = useState(() => ({
@@ -130,47 +130,73 @@ export function CalendarPage() {
     <>
       <style>{bookingRoomStyles}</style>
       <h1 className="sr-only">{t("Calendar", "Kalender")}</h1>
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
-        <div className="flex flex-wrap gap-2" aria-label={t("Room filters", "Rumsfilter")}>
-          {rooms.map((room) => {
-            const active = selectedRooms.includes(room.id);
-
-            return (
-              <Button
-                key={room.id}
-                size="sm"
-                aria-pressed={active}
-                style={{ backgroundColor: active ? room.color : "#737373", color: "#fff" }}
-                onClick={() =>
-                  setSelectedRooms(
-                    active
-                      ? selectedRooms.filter((id) => id !== room.id)
-                      : [...selectedRooms, room.id],
-                  )
-                }
-              >
-                {room.name}
-              </Button>
-            );
-          })}
-        </div>
-        <Button asChild>
-          <Link to="/new-event" search={{}}>
-            <Plus className="size-4" />
-            {t("New booking", "Ny bokning")}
-          </Link>
-        </Button>
-      </div>
       {query.error && <Failure error={query.error} retry={() => void query.refetch()} />}
       <EventCalendar
+        className={cn(!mobile && "min-h-[23rem] flex-1")}
+        filters={
+          <fieldset
+            className={cn(
+              "flex flex-wrap justify-center gap-1.5 max-md:col-span-full md:justify-start xl:justify-center",
+              "max-[471px]:grid max-[471px]:w-full max-[471px]:grid-cols-2 min-[471px]:max-[491px]:gap-1",
+            )}
+            aria-label={t("Room filters", "Rumsfilter")}
+          >
+            {rooms.map((room) => {
+              const active = selectedRooms.includes(room.id);
+
+              return (
+                <Button
+                  key={room.id}
+                  size="sm"
+                  aria-label={room.name}
+                  aria-pressed={active}
+                  variant="ghost"
+                  style={{ "--room-color": room.color } as CSSProperties}
+                  className={cn(
+                    "justify-start gap-2 border px-2 text-[13px] min-[471px]:max-[491px]:px-1.5",
+                    active
+                      ? "border-(--room-color)/25 bg-(--room-color)/10"
+                      : "text-muted-foreground",
+                  )}
+                  onClick={() =>
+                    setSelectedRooms(
+                      active
+                        ? selectedRooms.filter((id) => id !== room.id)
+                        : [...selectedRooms, room.id],
+                    )
+                  }
+                >
+                  <span
+                    className={cn(
+                      "size-2.5 shrink-0 rounded-full",
+                      active ? "bg-(--room-color)" : "border border-input",
+                    )}
+                  />
+                  {room.name}
+                </Button>
+              );
+            })}
+          </fieldset>
+        }
+        action={
+          <Button
+            asChild
+            className="md:max-xl:col-start-2 md:max-xl:row-start-1 md:max-xl:justify-self-end"
+          >
+            <Link to="/new-event" search={{}}>
+              <Plus className="size-4" />
+              {t("New booking", "Ny bokning")}
+            </Link>
+          </Button>
+        }
         availableViews={["dayGridMonth", "listWeek", "timeGridWeek"]}
         locales={[enLocale, svLocale]}
         locale={language === "en" ? "en-gb" : "sv"}
         firstDay={1}
-        initialView={viewport.width > 600 ? "timeGridWeek" : "timeGridDay"}
+        initialView={mobile ? "timeGridDay" : "timeGridWeek"}
         allDaySlot
         weekNumbers
-        height={viewport.width > 600 ? Math.max(420, viewport.height - 200) : "auto"}
+        height={mobile ? "auto" : "100%"}
         scrollTime="17:00:00"
         scrollTimeReset={false}
         selectable={!pendingMove && !move.isPending}

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant short (@media (max-height: 760px));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

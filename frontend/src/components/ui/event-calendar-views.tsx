@@ -191,19 +191,22 @@ export function EventCalendarViews({ views: userViews, ...restOptions }: EventCa
           info.isDisabled && !info.inPopover && "bg-foreground/3",
         )
       }
-      dayHeaderInnerClass="group mt-2 mb-3 mx-2 flex flex-col items-center gap-1 outline-none"
+      dayHeaderInnerClass={cn(
+        "group flex items-center justify-center gap-0.5 py-2.5 outline-none",
+        "max-[471px]:flex-col md:gap-1.5 short:py-1",
+      )}
       dayHeaderContent={(info) => (
         <>
           {info.weekdayText && (
-            <div className="text-xs uppercase text-muted-foreground">{info.weekdayText}</div>
+            <div className="text-xs font-medium text-muted-foreground">{info.weekdayText}</div>
           )}
           {info.dayNumberText && (
             <div
               className={cn(
-                "m-0.5 rounded-full flex flex-row items-center justify-center",
-                info.isNarrow ? "size-7 text-base" : "size-8 text-lg",
+                "rounded-full flex items-center justify-center font-semibold",
+                info.isNarrow ? "size-6 text-sm" : "size-7 text-base",
                 info.isToday
-                  ? ["bg-chart-1/50", info.hasNavLink && "group-hover:bg-chart-1/60"]
+                  ? ["bg-accent-foreground text-white", info.hasNavLink && "group-hover:bg-ring"]
                   : info.hasNavLink && "group-hover:bg-foreground/5",
                 info.hasNavLink && "group-focus-visible:outline-3 outline-ring/50",
               )}
@@ -282,7 +285,7 @@ export function EventCalendarViews({ views: userViews, ...restOptions }: EventCa
       }
       listDayBodyClass="grow min-w-0 py-3 pe-3 sm:pe-5 gap-2"
 
-      tableHeaderClass="bg-background"
+      tableHeaderClass="bg-card"
       fillerClass={(info) => cn("opacity-50 border", info.inTableHeader && "border-transparent")}
       dayNarrowWidth={100}
       dayHeaderRowClass="border"
@@ -317,23 +320,24 @@ export function EventCalendarViews({ views: userViews, ...restOptions }: EventCa
           weekNumberHeaderClass: "items-center justify-end",
           weekNumberHeaderInnerClass: (info) =>
             cn(
-              "ms-1 my-2 flex flex-row items-center rounded-full bg-foreground/10",
-              info.options.dayMinWidth !== undefined && "me-1",
-              info.isNarrow ? "h-5 px-1.5 text-xs" : "h-6 px-2 text-sm",
+              "m-1 flex h-5 items-center rounded-md bg-muted px-1.5 text-xs font-medium text-muted-foreground",
               info.hasNavLink && "hover:bg-foreground/20 focus-visible:outline-3 outline-ring/50",
             ),
 
           allDayHeaderClass: "items-center justify-end",
           allDayHeaderInnerClass: (info) =>
-            cn("m-2 text-end", info.isNarrow ? xxsTextClass : "text-sm"),
+            cn(
+              "mx-2 my-1 text-end text-muted-foreground",
+              info.isNarrow ? xxsTextClass : "text-xs",
+            ),
           allDayDividerClass: "border-b",
 
           slotHeaderClass: (info) =>
             cn("w-2 self-end justify-end", "border", info.isMinor && "border-dotted"),
           slotHeaderInnerClass: (info) =>
             cn(
-              "relative ms-2 me-3 my-0.5",
-              info.isNarrow ? `-top-4 ${xxsTextClass}` : "-top-5 text-sm",
+              "relative ms-2 me-3 my-0.5 text-muted-foreground tabular-nums",
+              info.isNarrow ? `-top-4 ${xxsTextClass}` : "-top-5 text-xs leading-5",
               info.isFirst && "hidden",
             ),
           slotHeaderDividerClass: (info) =>

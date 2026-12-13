@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { type CalendarOptions, useCalendarController } from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import interactionPlugin from "@fullcalendar/react/interaction";
@@ -16,10 +17,14 @@ export interface EventCalendarProps extends Omit<
 > {
   className?: string;
   availableViews: string[];
+  filters?: ReactNode;
+  action?: ReactNode;
 }
 
 export function EventCalendar({
   availableViews,
+  filters,
+  action,
   className,
   height,
   contentHeight,
@@ -37,7 +42,7 @@ export function EventCalendar({
     <div
       className={cn(
         className,
-        "flex flex-col bg-background",
+        "flex flex-col bg-card",
         hasBorderX && "border-x",
         hasBorderTop && "border-t",
         hasBorderBottom && "border-b",
@@ -49,7 +54,9 @@ export function EventCalendar({
       dir={direction === "rtl" ? "rtl" : undefined}
     >
       <EventCalendarToolbar
-        className="px-4 py-5 sm:px-5 gap-y-4"
+        className="p-2.5 md:px-4 md:py-3.5 short:gap-y-1.5 short:py-1.5"
+        filters={filters}
+        action={action}
         controller={controller}
         availableViews={availableViews}
       />

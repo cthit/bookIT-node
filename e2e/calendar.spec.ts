@@ -291,7 +291,7 @@ test("the mobile calendar shows bookings without horizontal overflow", async ({ 
   await createBooking(page, title);
 
   const event = page.getByRole("button").filter({ hasText: title });
-  const period = page.getByRole("heading", { level: 3, name: /\d{4}/ });
+  const period = page.getByRole("heading", { level: 2, name: /\d{4}/ });
   const desktopPeriod = await period.innerText();
 
   await page.setViewportSize({ width: 390, height: 844 });
