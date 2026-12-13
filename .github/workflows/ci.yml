@@ -61,6 +61,7 @@ jobs:
       - name: Build BookIT
         run: pnpm build
       - name: Audit production and development dependencies
+        if: github.event_name != 'pull_request'
         run: pnpm audit --audit-level low
 
   publish:
