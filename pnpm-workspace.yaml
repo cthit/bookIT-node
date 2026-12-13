@@ -4,19 +4,15 @@ packages:
 
 overrides:
   # Required by Vite+: https://viteplus.dev/guide/migrate-rules#vite-and-overrides
-  "vite@*": npm:@voidzero-dev/vite-plus-core@1.3.0
-  "vitest@*": 5.0.5
+  "vite@*": npm:@voidzero-dev/vite-plus-core@8.4.2000
+  "vitest@*": 5.1.2
   # Prisma 7.10 pins vulnerable versions; remove when upstream includes these fixes.
   "@prisma/config>deepmerge-ts": 8.0.0
+  "@prisma/config>effect": 3.22.6
   "prisma>mysql2": 3.24.3
-
-# Vite+ core implements Vite 8 but publishes its own 1.x version.
-peerDependencyRules:
-  allowedVersions:
-    "vitest>vite": "1.3.0"
-    "@vitest/mocker>vite": "1.3.0"
-    "@tailwindcss/vite>vite": "1.3.0"
-    "@vitejs/plugin-react>vite": "1.3.0"
+  # testcontainers -> archiver 7 -> archiver-utils pins glob 10, which pulls in vulnerable
+  # minimatch and cross-spawn. Remove when testcontainers moves off archiver-utils.
+  "archiver-utils>glob": 15.0.3
 
 allowBuilds:
   # Native tooling needed by Prisma and tsx. Unpinned because `pnpm deploy --legacy`
