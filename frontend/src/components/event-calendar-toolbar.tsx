@@ -31,36 +31,37 @@ export function EventCalendarToolbar({
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-2 max-md:col-span-full max-md:justify-center">
-        <h2 className="text-base font-semibold tracking-tight md:text-xl" aria-live="polite">
+      <div className="flex items-center max-md:col-span-full max-md:w-full max-md:justify-center">
+        <Button
+          onClick={() => controller.prev()}
+          disabled={buttons.prev.isDisabled}
+          aria-label={buttons.prev.hint}
+          variant="ghost"
+          size="icon-sm"
+        >
+          <EventCalendarPrevIcon />
+        </Button>
+        <h2
+          className="w-42 min-w-0 text-center text-base/4 font-semibold tracking-tight text-balance max-[360px]:text-sm/4 md:w-48 md:text-lg/4.5"
+          aria-live="polite"
+        >
           {controller.view?.title}
         </h2>
-        <div className="flex items-center">
-          <Button
-            onClick={() => controller.prev()}
-            disabled={buttons.prev.isDisabled}
-            aria-label={buttons.prev.hint}
-            variant="ghost"
-            size="icon-sm"
-          >
-            <EventCalendarPrevIcon />
-          </Button>
-          <Button
-            onClick={() => controller.next()}
-            disabled={buttons.next.isDisabled}
-            aria-label={buttons.next.hint}
-            variant="ghost"
-            size="icon-sm"
-          >
-            <EventCalendarNextIcon />
-          </Button>
-        </div>
+        <Button
+          onClick={() => controller.next()}
+          disabled={buttons.next.isDisabled}
+          aria-label={buttons.next.hint}
+          variant="ghost"
+          size="icon-sm"
+        >
+          <EventCalendarNextIcon />
+        </Button>
         <Button
           onClick={() => controller.today()}
           aria-label={buttons.today.hint}
           variant="outline"
           size="sm"
-          className="bg-card"
+          className="ms-2 bg-card max-[360px]:ms-1 max-[360px]:px-1.5"
         >
           {buttons.today.text}
         </Button>

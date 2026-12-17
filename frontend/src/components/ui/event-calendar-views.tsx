@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 
 const xxsTextClass = "text-[0.6875rem]/[1.090909]";
 
+const todayClass = "bg-primary text-primary-foreground";
+
 const blockPointerResizerClass = "absolute hidden group-hover:block";
 
 const rowPointerResizerClass = `${blockPointerResizerClass} inset-y-0 w-2`;
@@ -206,7 +208,7 @@ export function EventCalendarViews({ views: userViews, ...restOptions }: EventCa
                 "rounded-full flex items-center justify-center font-semibold",
                 info.isNarrow ? "size-6 text-sm" : "size-7 text-base",
                 info.isToday
-                  ? ["bg-accent-foreground text-white", info.hasNavLink && "group-hover:bg-ring"]
+                  ? [todayClass, info.hasNavLink && "group-hover:bg-primary/90"]
                   : info.hasNavLink && "group-hover:bg-foreground/5",
                 info.hasNavLink && "group-focus-visible:outline-3 outline-ring/50",
               )}
@@ -236,11 +238,11 @@ export function EventCalendarViews({ views: userViews, ...restOptions }: EventCa
               : "px-2",
           info.isToday
             ? [
-                "bg-chart-1/50",
-                info.hasNavLink && "hover:bg-chart-1/60 focus-visible:outline-3 outline-ring/50",
+                todayClass,
+                info.hasNavLink && "hover:bg-primary/90 focus-visible:outline-3 outline-ring/50",
               ]
             : info.hasNavLink && "hover:bg-foreground/5",
-          info.isOther && "text-muted-foreground",
+          info.isOther && !info.isToday && "text-muted-foreground",
           info.monthText && "font-bold",
         )
       }
@@ -274,9 +276,9 @@ export function EventCalendarViews({ views: userViews, ...restOptions }: EventCa
                 info.text === info.dayNumberText ? "w-9 justify-center" : "px-3",
                 info.isToday
                   ? [
-                      "bg-chart-1/50",
+                      todayClass,
                       info.hasNavLink &&
-                        "hover:bg-chart-1/60 focus-visible:outline-3 outline-ring/50",
+                        "hover:bg-primary/90 focus-visible:outline-3 outline-ring/50",
                     ]
                   : info.hasNavLink && "hover:bg-foreground/5",
               ]
