@@ -35,6 +35,8 @@ import { Failure } from "@/components/feedback";
 
 type BookingMove = { booking: BookingFragment; start: Date; end: Date };
 
+const dateTitleFormat = { day: "numeric", month: "short", year: "numeric" } as const;
+
 export function CalendarPage() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -206,7 +208,11 @@ export function CalendarPage() {
         eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
         slotHeaderFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
         dayHeaderFormat={{ weekday: "short", day: "2-digit", month: "2-digit" }}
-        views={{ dayGridMonth: { dayHeaderFormat: { weekday: "short" }, dayMaxEvents: 3 } }}
+        views={{
+          dayGridMonth: { dayHeaderFormat: { weekday: "short" }, dayMaxEvents: 3 },
+          timeGrid: { titleFormat: dateTitleFormat },
+          listWeek: { titleFormat: dateTitleFormat },
+        }}
         backgroundEventInnerClass="overflow-hidden min-w-0"
         backgroundEventContent={({ event }) => (
           <CalendarBlockLabel

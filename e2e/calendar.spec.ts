@@ -36,7 +36,6 @@ test("room filters and period navigation show the expected bookings", async ({ p
   await roomFilter.click();
   await expect(event.first()).toBeVisible();
 
-  // Adjacent weeks can share the same month title; their displayed dates differ.
   const dayHeaders = page.getByRole("columnheader");
 
   await expect(dayHeaders.first()).toBeVisible();
@@ -49,6 +48,47 @@ test("room filters and period navigation show the expected bookings", async ({ p
   await page.getByRole("button", { name: /previous/i }).click();
   await expect(dayHeaders).toHaveText(originalDates);
   await expect(event.first()).toBeVisible();
+});
+
+test("week navigation stays in place across month changes", async ({ page }) => {
+  // The week starting 22 February 2027 ends on the last day of the month.
+  await page.clock.setFixedTime(new Date(2027, 1, 24, 12));
+  const period = page.getByRole("heading", { level: 2 });
+  const previous = page.getByRole("button", { name: /previous week/i });
+  const next = page.getByRole("button", { name: /next week/i });
+
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.getByRole("tab", { name: /week/i }).click();
+    await expect(period).toHaveText(/22\s*–\s*28 Feb 2027/);
+
+    const previousBox = await previous.boundingBox();
+    const nextBox = await next.boundingBox();
+
+    await next.click();
+    await expect(period).toHaveText(/1\s*–\s*7 Mar 2027/);
+    expect(await previous.boundingBox()).toEqual(previousBox);
+    expect(await next.boundingBox()).toEqual(nextBox);
+
+    await next.click();
+    await expect(period).toHaveText(/8\s*–\s*14 Mar 2027/);
+    await previous.click();
+    await expect(period).toHaveText(/1\s*–\s*7 Mar 2027/);
+  }
+});
+
+test("calendar titles match the day, week list and month views", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 1, 24, 12));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const period = page.getByRole("heading", { level: 2 });
+  await expect(period).toHaveText("24 Feb 2027");
+  await page.getByRole("tab", { name: /list/i }).click();
+  await expect(period).toHaveText(/22\s*–\s*28 Feb 2027/);
+  await page.getByRole("tab", { name: /month/i }).click();
+  await expect(period).toHaveText("February 2027");
 });
 
 test("cancelling or dismissing a dragged booking preserves its original times", async ({
